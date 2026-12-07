@@ -1,5 +1,25 @@
 /* Shared navigation, attribution and existing AxonRing signup flows. */
 (() => {
+  // Initialize navigation independently of tracking and form services.
+  const menuBtn = document.getElementById("menuBtn");
+  const mainNav = document.getElementById("mainNav");
+  if (menuBtn && mainNav) {
+    const setMenu = (open) => {
+      mainNav.classList.toggle("open", open);
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    };
+    menuBtn.addEventListener("click", () => setMenu(!mainNav.classList.contains("open")));
+    mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && mainNav.classList.contains("open")) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+  }
+  // Informational pages reuse navigation without initializing form or analytics services.
+  if (document.currentScript?.hasAttribute("data-navigation-only")) return;
   const EVENTS_URL =
     "https://dxofkkdmrvyizwcdyrks.supabase.co/functions/v1/axonring-events";
   const store = window.AXONRING_BROWSER_STATE;
@@ -170,23 +190,6 @@
     document.body.style.overflow = "";
     modalOpener?.focus({ preventScroll: true });
   };
-  const menuBtn = document.getElementById("menuBtn");
-  const mainNav = document.getElementById("mainNav");
-  menuBtn?.addEventListener("click", () => {
-    const open = mainNav.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.setAttribute(
-      "aria-label",
-      open ? "Close navigation menu" : "Open navigation menu",
-    );
-  });
-  mainNav?.querySelectorAll("a").forEach((link) =>
-    link.addEventListener("click", () => {
-      mainNav.classList.remove("open");
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.setAttribute("aria-label", "Open navigation menu");
-    }),
-  );
   document.querySelectorAll("[data-open]").forEach((button) =>
     button.addEventListener("click", () => {
       const modal = document.getElementById(button.dataset.open);

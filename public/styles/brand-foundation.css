@@ -20,3 +20,11 @@
 .about-pillars p{font-size:.95rem;margin:0}
 .about-footer-note{color:#b8c2cd;font-size:.9rem;line-height:1.6;max-width:660px}
 @media(max-width:760px){.about-body .about-grid,.about-pillars{grid-template-columns:1fr}.foundation-card{min-height:0}.foundation-quote{margin-top:25px}}
+
+/* Release accessibility and responsive navigation fixes. */
+.brand-foundation .head p{color:#b8c2cd}
+.about-pillars article,.about-pillars h3{color:#07111f}
+.about-pillars p{color:#344152}
+html:not([data-logo-variant]) .logo-angular{opacity:1}
+.nav .links a[aria-current="page"]{color:var(--gold2)}
+@media(max-width:1150px){.navin{height:72px}.nav .menu-btn{display:block;cursor:pointer;min-width:44px;min-height:44px}.nav .nav-cta{display:none}.nav .links{display:none;position:absolute;top:100%;left:0;right:0;padding:24px;background:#071321;border-bottom:1px solid var(--line);flex-direction:column;max-height:calc(100dvh - 72px);overflow:auto}.nav .links.open{display:flex}}

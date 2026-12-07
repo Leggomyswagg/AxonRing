@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://axonring.com/</loc><lastmod>2026-10-19</lastmod><image:image><image:loc>https://axonring.com/images/luxury/axonring-hero.webp</image:loc><image:title>AxonRing luxury NFC ring design study</image:title></image:image></url>
   <url><loc>https://axonring.com/nfc-smart-ring/</loc><lastmod>2026-10-19</lastmod><image:image><image:loc>https://axonring.com/images/luxury/axonring-detail.webp</image:loc><image:title>AxonRing black-and-gold NFC jewelry</image:title></image:image></url>
+  <url><loc>https://axonring.com/about.html</loc></url>
   <url><loc>https://axonring.com/privacy.html</loc></url>
   <url><loc>https://axonring.com/terms.html</loc></url>
 </urlset>
