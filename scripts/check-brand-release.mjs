@@ -19,7 +19,7 @@ assert.match(about, /class="skip-link" href="#main"/);
 for (const [, id] of about.matchAll(/href="\/#([^"]+)"/g)) assert.ok(home.includes('id="' + id + '"'), "Missing homepage anchor: " + id);
 for (const path of ["styles/site.css", "styles/brand-media.css", "styles/brand-foundation.css", "scripts/site.js", "scripts/brand.js", "privacy.html", "terms.html", "nfc-smart-ring/index.html"]) assert.ok(existsSync("dist/" + path), "Missing build asset: " + path);
 assert.match(sitemap, /<loc>https:\/\/axonring\.com\/about\.html<\/loc>/);
-assert.match(home, /Request sourcing documentation/);
+assert.doesNotMatch(home, /request\s+(?:sourcing|factory|supplier)\s+documentation|factory%20documentation/i);
 assert.match(css, /\.about-pillars article,\.about-pillars h3\{color:#07111f\}/);
 assert.match(css, /\.about-pillars p\{color:#344152\}/);
 const luminance = (hex) => {
@@ -38,4 +38,4 @@ docEvents.keydown({key:"Escape"}); assert.equal(open,false); assert.equal(focuse
 events.click(); link.click(); assert.equal(open,false); assert.equal(attrs["aria-expanded"],"false");
 for (const id of ["founding","sizing","sensor"]) assert.ok(home.includes('id="' + id + '"'));
 assert.match(home, /https:\/\/form\.jotform\.com\/262961040765055/);
-console.log("Brand release checks passed: built routes/assets, navigation behavior, contrast, sourcing link, sitemap, and conversion entry points. Live form persistence is not tested.");
+console.log("Brand release checks passed: built routes/assets, navigation behavior, contrast, sitemap, and conversion entry points. Live form persistence is not tested.");
