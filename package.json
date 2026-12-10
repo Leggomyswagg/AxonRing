@@ -8,7 +8,9 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:commerce": "node --test tests/*.test.js",
+    "check:provider-readiness": "node scripts/verify-provider-readiness.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
