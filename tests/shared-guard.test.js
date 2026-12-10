@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSharedGuard } from '../server/shared-guard.js';
+import { createSharedGuard, resolveRedisConfig } from '../server/shared-guard.js';
 import { guardRequest } from '../server/http.js';
 const env={AXONRING_RATE_LIMIT_REDIS_URL:'https://fixture.upstash.io',AXONRING_RATE_LIMIT_REDIS_TOKEN:'fixture-secret'};
 const response=result=>({ok:true,json:async()=>({result})});
@@ -48,4 +48,28 @@ test('a short shared cooldown is waited out without retrying any CJ call', async
  }});
  await guard.cjFetch('https://provider.example',{});
  assert.equal(acquired,2);assert.equal(provider,1);assert.equal(clock,200);
+});
+
+test('Vercel marketplace and direct Upstash credential pairs work without copying secrets', async()=> {
+ for(const keys of [['KV_REST_API_URL','KV_REST_API_TOKEN'],['UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN']]){
+  const alias={[keys[0]]:'https://fixture.upstash.io',[keys[1]]:'fixture-secret'};
+  const guard=createSharedGuard({env:alias,fetchImpl:async(url,init)=>{
+   assert.equal(url,'https://fixture.upstash.io/');assert.equal(init.headers.Authorization,'Bearer fixture-secret');
+   assert.deepEqual(JSON.parse(init.body),['PING']);return response('PONG');
+  }});
+  assert.equal(await guard.ping(),true);
+ }
+});
+test('reject incomplete, conflicting and read-only-only Redis credential sets',()=>{
+ for(const bad of [
+  {...env,KV_REST_API_URL:'https://other.upstash.io',KV_REST_API_TOKEN:'other-secret'},
+  {...env,KV_REST_API_URL:'https://fixture.upstash.io'},
+  {KV_REST_API_URL:'https://fixture.upstash.io',KV_REST_API_READ_ONLY_TOKEN:'read-only'},
+  {AXONRING_RATE_LIMIT_REDIS_URL:'https://fixture.upstash.io',UPSTASH_REDIS_REST_TOKEN:'fixture-secret'}
+ ])assert.throws(()=>resolveRedisConfig(bad),{status:503});
+ assert.doesNotThrow(()=>resolveRedisConfig({...env,KV_REST_API_URL:'https://fixture.upstash.io/',KV_REST_API_TOKEN:'fixture-secret'}));
+});
+test('Redis ping rejects non-PONG responses',async()=>{
+ const g=createSharedGuard({env,fetchImpl:async()=>response('unexpected')});
+ await assert.rejects(g.ping(),{status:503});
 });

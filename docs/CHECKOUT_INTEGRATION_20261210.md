@@ -33,3 +33,13 @@ Read-only operator preflight: run `npm run check:provider-readiness` with inject
 3. Approve exact physical sample and landed cost; verify shipping destinations, rates, delivery estimates and return policy before publishing the shipping policy.
 4. Review legacy domain redirect removal and separate repository credential-rotation/history-cleanup plan.
 5. Run provider preflight, then request separate approval for sandbox/transactional acceptance tests, tracking and production release. Keep production commerce false until approval.
+
+## Owner decisions — 2026-12-10
+- Supplier sample procurement: HOLD. Do not send the prepared supplier request or place orders.
+- Redis provisioning preparation: APPROVED. Prefer the free Upstash Redis Marketplace plan for isolated preview. No paid plan or financial commitment authorized. Actual account-side creation requires access; Vercel integration listing returned permission denied and plan lookup could not verify account-specific availability.
+- Legacy domain redirects: HOLD. Preserve current bindings.
+- AxonRing Core Gold Edge commercial name: APPROVED.
+- Production commerce and payments remain prohibited without separate approval.
+- Customer-facing sourcing documentation request removed; regression test prevents reintroduction.
+
+The Redis adapter now accepts the standard Marketplace and direct Upstash variable pairs as well as the explicit AxonRing pair. Readiness preflight includes independent Redis PING, even if Shopify/CJ configuration is incomplete. PING verifies connectivity only; distributed live coordination and quota acceptance still require staging validation.

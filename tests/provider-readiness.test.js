@@ -19,3 +19,12 @@ test('read-only Shopify identity and policy check does not send cart mutation or
  assert.equal(r.shopify,'authenticated');assert.equal(r.policies.shippingPolicy,false);
  assert.equal(calls.length,1);assert.doesNotMatch(calls[0],/mutation|cartCreate/i);assert.doesNotMatch(JSON.stringify(r),/fixture-token/);
 });
+
+test('Redis connectivity can be checked separately without merchant credentials',async()=>{
+ const calls=[];
+ const r=await verifyReadiness({env:{AXONRING_COMMERCE_ENABLED:'false',KV_REST_API_URL:'https://fixture.upstash.io',KV_REST_API_TOKEN:'fixture-secret'},live:true,fetchImpl:async(url,req)=>{
+  calls.push(JSON.parse(req.body)); return {ok:true,json:async()=>({result:'PONG'})};
+ }});
+ assert.equal(r.redis,'authenticated');assert.equal(r.shopify,'not-run');assert.equal(r.catalog,'not-run');
+ assert.deepEqual(calls,[['PING']]);assert.doesNotMatch(JSON.stringify(r),/fixture-secret/);
+});
