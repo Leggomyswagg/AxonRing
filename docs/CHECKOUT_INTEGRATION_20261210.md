@@ -1,0 +1,20 @@
+# Checkout integration — 2026-12-10
+Status: draft / NO-GO for production purchases.
+Sources: PR #7 head 4f209a2c4031f527c358519a874d10ee258bc726; main bf4b9bbf85f0fc91296ce0fc57ef64b1e5f4b226; PR #11 head a37a0313185805ff88371aadc6d09784cc142d87.
+ 
+## Changes proposed
+- Combine PR #7 with current main, preserving main's icons, campaign assets and sales page. Remove the unverified free-sizing-kit promise from that page.
+- Explicit width/finish/size mapping and exact Shopify option verification; support multiple products per storefront group; reject duplicate supplier pairs. Retain the 32-SKU pilot cap and require separately tested batching for full assortment.
+- Correct CJ access-token precedence documentation. Add mocked tests; no claim of fresh passing tests until CI completes.
+ 
+## PR #11 reconciliation
+PR #11 is based on a different storefront lineage (externalized site, brand and interactive scripts versus PR #7's inline request-intake code). Do not merge it wholesale with this checkout branch: the comparison against main includes broad repository cleanup and unrelated changes. Port the approved brand presentation and navigation only after comparing the current form persistence, route/assets, legal copy and product-card markup; retain the disabled default, API contract, exact mappings, size guidance and no unverified claims. Run brand and checkout suites together. A separate repository-hygiene/security review is required for historical local-config paths; do not expose file contents or rewrite history without authorization.
+ 
+## Release gates
+- Vercel commerce flag verified false in production/preview/development during the 2026-12-10 audit. Keep false. The project listing showed CJ_SHOP_ID and SHOPIFY_STORE_DOMAIN only in addition to that flag; no Storefront token, CJ credential or mapping was present. Do not commit or log secrets.
+- Connected Shopify account AxonRing is reachable; authenticated Storefront 2026-10 permission checks and real CJ identity/mappings remain open.
+- Verify exact supplier samples, stock, approved product specs, shipping costs/rates, all four purchase policies, settlement rules, support/refund operations and end-to-end tracking. Separate owner approval required for any transactional test or purchase.
+- Four legacy .net/.shop redirects are still attached to the Vercel project. Prepare a domain review; do not delete or redirect production domains without approval.
+- Rate limiting across serverless instances and checkout abuse controls remain release requirements; mocked adapter request spacing does not prove account-wide limits.
+ 
+No live order, payment, supplier purchase, production merge or commerce activation is authorized by this branch.
