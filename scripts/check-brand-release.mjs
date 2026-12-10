@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import vm from "node:vm";
+const read = (p) => readFileSync(p, "utf8");
+const home = read("dist/index.html");
+const about = read("dist/about.html");
+const css = read("dist/styles/brand-foundation.css");
+const sitemap = read("dist/sitemap.xml");
+for (const page of [home, about]) {
+  assert.match(page, /id="menuBtn"/);
+  assert.match(page, /id="mainNav"/);
+  assert.match(page, /aria-controls="mainNav"/);
+  assert.match(page, /logo-angular/);
+  assert.match(page, /\/scripts\/site\.js/);
+}
+assert.match(about, /rel="canonical" href="https:\/\/axonring\.com\/about\.html"/);
+assert.match(about, /data-navigation-only/);
+assert.match(about, /class="skip-link" href="#main"/);
+for (const [, id] of about.matchAll(/href="\/#([^"]+)"/g)) assert.ok(home.includes('id="' + id + '"'), "Missing homepage anchor: " + id);
+for (const path of ["styles/site.css", "styles/brand-media.css", "styles/brand-foundation.css", "scripts/site.js", "scripts/brand.js", "privacy.html", "terms.html", "nfc-smart-ring/index.html"]) assert.ok(existsSync("dist/" + path), "Missing build asset: " + path);
+assert.match(sitemap, /<loc>https:\/\/axonring\.com\/about\.html<\/loc>/);
+assert.doesNotMatch(home, /request\s+(?:sourcing|factory|supplier)\s+documentation|factory%20documentation/i);
+assert.match(css, /\.about-pillars article,\.about-pillars h3\{color:#07111f\}/);
+assert.match(css, /\.about-pillars p\{color:#344152\}/);
+const luminance = (hex) => {
+  const c = hex.match(/../g).map(x => parseInt(x, 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+  return c[0]*.2126 + c[1]*.7152 + c[2]*.0722;
+};
+for (const fg of ["07111f", "344152"]) assert.ok(1.05/(luminance(fg)+.05) >= 4.5);
+const events = {}, attrs = {}, link = {}, docEvents = {};
+let open = false, focused = false;
+const btn = {addEventListener:(k,f)=>events[k]=f,setAttribute:(k,v)=>attrs[k]=v,focus:()=>focused=true};
+const nav = {classList:{toggle:(_,v)=>open=v,contains:()=>open},querySelectorAll:()=>[{addEventListener:(k,f)=>link[k]=f}]};
+const document = {getElementById:id=>id==="menuBtn"?btn:nav,addEventListener:(k,f)=>docEvents[k]=f,currentScript:{hasAttribute:k=>k==="data-navigation-only"}};
+vm.runInNewContext(read("dist/scripts/site.js"), {document});
+events.click(); assert.equal(open,true); assert.equal(attrs["aria-expanded"],"true");
+docEvents.keydown({key:"Escape"}); assert.equal(open,false); assert.equal(focused,true);
+events.click(); link.click(); assert.equal(open,false); assert.equal(attrs["aria-expanded"],"false");
+for (const id of ["founding","sizing","sensor"]) assert.ok(home.includes('id="' + id + '"'));
+assert.match(home, /https:\/\/form\.jotform\.com\/262961040765055/);
+console.log("Brand release checks passed: built routes/assets, navigation behavior, contrast, sitemap, and conversion entry points. Live form persistence is not tested.");
