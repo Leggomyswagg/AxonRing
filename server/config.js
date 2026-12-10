@@ -43,11 +43,12 @@ export function readCommerceConfig(env = process.env) {
   for (const mapping of variants) {
     if (!mapping || typeof mapping !== 'object' ||
         typeof mapping.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(mapping.id) ||
-        !['core', 'prestige'].includes(mapping.productKey) ||
+        !['core', 'gold-edge'].includes(mapping.productKey) ||
         typeof mapping.size !== 'string' || !/^\d{1,2}(?:\.5)?$/.test(mapping.size) ||
         Number(mapping.size) < 6 || Number(mapping.size) > 13 ||
         !Number.isInteger(Number(mapping.size)) ||
         !APPROVED_WIDTHS.has(mapping.widthMm) || !APPROVED_FINISHES.has(mapping.finish) ||
+        (mapping.finish.endsWith('-gold-edge') !== (mapping.productKey === 'gold-edge')) ||
         !/^gid:\/\/shopify\/Product\/[1-9]\d*$/.test(mapping.shopifyProductId) ||
         !/^gid:\/\/shopify\/ProductVariant\/[1-9]\d*$/.test(mapping.shopifyVariantId) ||
         typeof mapping.cjProductId !== 'string' || !mapping.cjProductId.trim() ||

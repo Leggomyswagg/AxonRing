@@ -6,7 +6,7 @@ const read = path => readFileSync('dist/' + path, 'utf8');
 test('brand pages, safe checkout markup and actual canonical routes survive build', () => {
  const home = read('index.html'), about = read('about.html'), sitemap = read('sitemap.xml');
  for (const p of ['storefront.js','storefront.css','styles/checkout-site.css','styles/brand-foundation.css','scripts/about-navigation.js','privacy.html','terms.html','sales.html']) assert.ok(existsSync('dist/'+p), p);
- assert.match(home, /id="philosophy"/); assert.match(home, /data-product-key="core"/); assert.match(home, /data-product-key="prestige"/);
+ assert.match(home, /id="philosophy"/); assert.match(home, /data-product-key="core"/); assert.match(home, /data-product-key="gold-edge"/);
  assert.equal((home.match(/class="purchase-form" hidden/g)||[]).length, 2);
  for (const [,id] of about.matchAll(/href="\/#([^"]+)"/g)) assert.ok(home.includes('id="'+id+'"'), id);
  assert.match(about, /Passive NFC does not enable payment at ordinary card terminals/);

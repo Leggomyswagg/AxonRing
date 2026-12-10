@@ -14,7 +14,7 @@ Set these values in the server deployment environment. Never give CJ credentials
 | `SHOPIFY_STORE_DOMAIN` | The actual Shopify store domain used by the backend, ordinarily the merchant's `*.myshopify.com` domain. Any store domain supplied by CJ must match it. |
 | `AXONRING_CJ_VARIANTS` | The merchant-verified variant configuration consumed by the storefront backend. Each record must include the fields below. |
 
-`AXONRING_CJ_VARIANTS` is a JSON array, with at most 32 variants across the Core and Prestige product groups. Its record shape is:
+`AXONRING_CJ_VARIANTS` is a JSON array, with at most 32 variants across the Core and Core Gold Edge product groups. Its record shape is:
 
 ```json
 {
@@ -30,7 +30,7 @@ Set these values in the server deployment environment. Never give CJ credentials
 }
 ```
 
-This is a shape illustration with deliberately invalid placeholders. Obtain every product/variant ID from the merchant's actual connected catalog. Product IDs, variant IDs, and SKUs are different values; a CJ SKU cannot substitute for either CJ ID. Select `core` or `prestige` to match the storefront group and verify design, material, size and images against the exact supplier variant. `widthMm` must be 4, 5 or 7; `finish` must be `polished-gold-edge`, `matte-gold-edge`, `brushed-gold-edge`, `matte-black` or `polished-black`; size must be a whole US size 6–13. The Shopify variant must expose matching Size, Width and Finish options (e.g. `US 7`, `4 mm`, `matte black`). Multiple Shopify products per storefront group are supported, but every group/width/finish/size and each supplier product/variant pair must be unique. The 32-mapping cap is retained for a controlled pilot; broader assortments require a separately tested batching and rate-limit design. Do not populate placeholders or unapproved products.
+This is a shape illustration with deliberately invalid placeholders. Obtain every product/variant ID from the merchant's actual connected catalog. Product IDs, variant IDs, and SKUs are different values; a CJ SKU cannot substitute for either CJ ID. Select `core` (plain black finishes) or `gold-edge` (gold-edge finishes) to match the passive NFC storefront group; payment-capable Prestige is not a sellable group. and verify design, material, size and images against the exact supplier variant. `widthMm` must be 4, 5 or 7; `finish` must be `polished-gold-edge`, `matte-gold-edge`, `brushed-gold-edge`, `matte-black` or `polished-black`; size must be a whole US size 6–13. The Shopify variant must expose matching Size, Width and Finish options (e.g. `US 7`, `4 mm`, `matte black`). Multiple Shopify products per storefront group are supported, but every group/width/finish/size and each supplier product/variant pair must be unique. The 32-mapping cap is retained for a controlled pilot; broader assortments require a separately tested batching and rate-limit design. Do not populate placeholders or unapproved products.
 
 ## Adapter contract
 

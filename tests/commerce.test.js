@@ -195,11 +195,15 @@ test('public errors never expose provider payloads or secrets', () => {
 
 test('width and finish must be explicitly approved and exact SKU choices unique', () => {
   const { env } = fixture();
-  const second = { ...mapping, id: 'core-7-wide', widthMm: 7, finish: 'polished-gold-edge',
+  const second = { ...mapping, id: 'core-7-wide', widthMm: 7, finish: 'matte-black',
     shopifyProductId: 'gid://shopify/Product/102', shopifyVariantId: 'gid://shopify/ProductVariant/202',
     cjVariantId: 'fixture-cj-variant-2' };
   const config = items => readCommerceConfig({ ...env, AXONRING_CJ_VARIANTS: JSON.stringify(items) });
   assert.equal(config([mapping, second]).variants.length, 2);
+  const gold = {...second, productKey:'gold-edge', finish:'polished-gold-edge'};
+  assert.equal(config([mapping,gold]).variants.length,2);
+  assert.throws(()=>config([{...gold,productKey:'prestige'}]),status(503));
+  assert.throws(()=>config([{...gold,productKey:'core'}]),status(503));
   for (const invalid of [
     { ...mapping, widthMm: undefined }, { ...mapping, finish: undefined },
     { ...mapping, widthMm: 6 }, { ...mapping, finish: 'unknown' }, { ...mapping, size: '7.5' },

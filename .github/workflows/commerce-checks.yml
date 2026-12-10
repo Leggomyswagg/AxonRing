@@ -30,7 +30,7 @@ jobs:
           git('init', '.')
           git('remote', 'add', 'origin', os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY'])
           git('sparse-checkout', 'init', '--no-cone')
-          patterns = ['/.github/', '/api/', '/docs/', '/public/', '/server/', '/tests/',
+          patterns = ['/.github/', '/api/', '/docs/', '/public/', '/server/', '/tests/', '/scripts/',
                       '/index.html', '/sales.html', '/package.json', '/package-lock.json', '/vite.config.ts',
                       '/postcss.config.js', '/tailwind.config.ts', '/components.json',
                       '/tsconfig*.json', '/eslint.config.js', '/privacy.html', '/terms.html']
