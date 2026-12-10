@@ -22,7 +22,7 @@ test('provider failure and malformed limiter results fail closed', async()=>{
  }
 });
 test('CJ lease prevents upstream call if another instance owns it',async()=>{
- let calls=0;const guard=createSharedGuard({env,fetchImpl:async()=>{calls++;return response(null);}});
+ let calls=0;const guard=createSharedGuard({env,leaseWaitMs:0,fetchImpl:async()=>{calls++;return response(null);}});
  await assert.rejects(guard.cjFetch('https://provider.example',{}),{status:503});assert.equal(calls,1);
 });
 test('CJ lease is acquired, transport invoked, then owner-checked cooldown applied',async()=>{
@@ -37,4 +37,15 @@ test('CJ lease is acquired, transport invoked, then owner-checked cooldown appli
 test('failed CJ transport does not release or retry the lease',async()=>{
  let calls=0;const guard=createSharedGuard({env,fetchImpl:async(url)=>{calls++;if(url==='https://provider.example')throw Error('transport');return response('OK');}});
  await assert.rejects(guard.cjFetch('https://provider.example',{}));assert.equal(calls,2);
+});
+
+test('a short shared cooldown is waited out without retrying any CJ call', async()=>{
+ let acquired=0, provider=0, clock=0;
+ const guard=createSharedGuard({env,now:()=>clock,wait:async(ms)=>{clock+=ms;},fetchImpl:async(url,init)=>{
+  if(url==='https://provider.example'){provider++;return {ok:true};}
+  const args=JSON.parse(init.body);
+  return response(args[0]==='SET'?(++acquired===1?null:'OK'):1);
+ }});
+ await guard.cjFetch('https://provider.example',{});
+ assert.equal(acquired,2);assert.equal(provider,1);assert.equal(clock,200);
 });

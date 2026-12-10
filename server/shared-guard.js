@@ -1,11 +1,12 @@
 import { createHmac, randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { CommerceError } from './config.js';
 
 const PREFIX = 'axonring:{commerce-v1}';
 const COUNT = "local g=tonumber(redis.call('GET',KEYS[1]) or '0'); local u=tonumber(redis.call('GET',KEYS[2]) or '0'); if g>=tonumber(ARGV[1]) or u>=tonumber(ARGV[2]) then return 0 end; for i=1,2 do local n=redis.call('INCR',KEYS[i]); if n==1 then redis.call('PEXPIRE',KEYS[i],60000) end end; return 1";
 const COOL = "if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('PEXPIRE',KEYS[1],1100) end; return 0";
 const unavailable = () => new CommerceError('rate_guard_unavailable', 503);
-export function createSharedGuard({ env = process.env, fetchImpl = globalThis.fetch, idFactory = randomUUID } = {}) {
+export function createSharedGuard({ env = process.env, fetchImpl = globalThis.fetch, idFactory = randomUUID, leaseWaitMs = 2500, wait = sleep, now = Date.now } = {}) {
   const token = env.AXONRING_RATE_LIMIT_REDIS_TOKEN?.trim();
   let url;
   try {
@@ -41,9 +42,19 @@ export function createSharedGuard({ env = process.env, fetchImpl = globalThis.fe
       // A 15-second lease exceeds the adapter's eight-second transport timeout.
       // On transport failure leave the lease to expire rather than retry.
       const owner = idFactory(), lock = PREFIX+':cj-lease';
-      const acquired = await command(['SET',lock,owner,'NX','PX','15000'], init?.signal);
-      if (acquired === null) throw new CommerceError('supplier_busy',503);
-      if (acquired !== 'OK' || init?.signal?.aborted) throw unavailable();
+      const deadline = now() + leaseWaitMs;
+      // Retry only lock acquisition, never an upstream request. A prior call's
+      // cooldown may still be active even after the local queue grants a turn.
+      for (;;) {
+        if (init?.signal?.aborted) throw unavailable();
+        const acquired = await command(['SET',lock,owner,'NX','PX','15000'], init?.signal);
+        if (acquired === 'OK') break;
+        if (acquired !== null) throw unavailable();
+        const remaining = deadline - now();
+        if (remaining <= 0) throw new CommerceError('supplier_busy',503);
+        await wait(Math.min(200, remaining), undefined, { signal: init?.signal });
+      }
+      if (init?.signal?.aborted) throw unavailable();
       const response = await fetchImpl(input, init);
       // Keep a cooldown after receipt of headers. Failure to shorten the lease
       // leaves the conservative original TTL; it never permits an early start.

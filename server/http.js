@@ -35,8 +35,10 @@ export function checkCheckoutRequest(req, env = process.env) {
 }
 
 export function requestIp(req) {
-  const forwarded = req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'];
-  const raw = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.headers['x-real-ip'];
+  // Vercel overwrites x-vercel-forwarded-for; do not use an arbitrary client
+  // supplied forwarding chain on hosted deployments. Unknowns share one bucket.
+  const forwarded = req.headers['x-vercel-forwarded-for'] || (!process.env.VERCEL_ENV ? req.headers['x-forwarded-for'] : undefined);
+  const raw = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : (!process.env.VERCEL_ENV ? req.headers['x-real-ip'] : undefined);
   return typeof raw === 'string' && isIP(raw) ? raw : undefined;
 }
 export async function guardRequest(req, kind, env = process.env, fetchImpl = globalThis.fetch) {
