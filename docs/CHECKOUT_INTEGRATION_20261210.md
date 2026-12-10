@@ -26,3 +26,10 @@ Ported the PR #11 brand foundation, purpose page, accessible navigation and cano
 An authenticated Shopify Admin identity read confirms the configured internal store domain is correct and the customer-facing primary domain is a different alias of the same store. The four required purchase policies are not complete: shipping policy was absent; refund, privacy and terms bodies exist but still require merchant review. Admin access is not Storefront access. The gold-edge passive product is now labeled Core Gold Edge; the payment-enabled Prestige program remains research and cannot be mapped into checkout. This naming adjustment preserves product-claim integrity; final commercial naming is for owner review. No supplier quotations or personal account details belong in the public repository.
 
 Read-only operator preflight: run `npm run check:provider-readiness` with injected server-only credentials to list missing configuration without contacting providers; use `npm run check:provider-readiness -- --live-read` only with the merchant-authorized isolated environment. It will refuse to run when commerce is enabled, check Shopify identity/policies and verify catalog/CJ links if fully configured. It does not create carts, orders, payments or supplier purchases. Redis may receive short-lived coordination keys and CJ API-key authentication may issue an access token. Never publish secrets or copy them into chat.
+
+## Owner acceptance checklist
+1. Confirm signed commit/primary preview without disabling Vercel verified-commit enforcement.
+2. Provision approved shared limiter and merchant Storefront and CJ credentials in preview using the secret manager; do not send secrets via chat.
+3. Approve exact physical sample and landed cost; verify shipping destinations, rates, delivery estimates and return policy before publishing the shipping policy.
+4. Review legacy domain redirect removal and separate repository credential-rotation/history-cleanup plan.
+5. Run provider preflight, then request separate approval for sandbox/transactional acceptance tests, tracking and production release. Keep production commerce false until approval.
