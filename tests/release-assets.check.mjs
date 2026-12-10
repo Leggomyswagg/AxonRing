@@ -21,3 +21,9 @@ test('about navigation opens, closes on Escape and returns focus', () => {
  events.click(); assert.equal(open,true); assert.equal(attrs['aria-expanded'],'true');
  de.keydown({key:'Escape'}); assert.equal(open,false); assert.equal(focused,true);
 });
+
+test('customer-facing pages do not solicit sourcing or factory documentation requests', () => {
+  for (const page of ['index.html','about.html','sales.html','privacy.html','terms.html']) {
+    assert.doesNotMatch(read(page), /request\s+(?:sourcing|factory|supplier)\s+documentation|factory%20documentation/i, page);
+  }
+});
