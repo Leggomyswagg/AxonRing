@@ -18,3 +18,6 @@ PR #11 is based on a different storefront lineage (externalized site, brand and 
 - Rate limiting across serverless instances and checkout abuse controls remain release requirements; mocked adapter request spacing does not prove account-wide limits.
  
 No live order, payment, supplier purchase, production merge or commerce activation is authorized by this branch.
+
+## Second remediation pass
+Ported the PR #11 brand foundation, purpose page, accessible navigation and canonical sitemap without replacing checkout or existing request intake. Sales page is now a build input. Added build assertions for actual routes, hidden purchase forms, and navigation. A shared Redis REST guard now limits catalog/checkout traffic and serializes CJ transport with an owner-checked cooldown; missing configuration and lock contention fail closed. Provisioning an approved shared Redis database and validating provider-specific quotas remain external gates. Use the same database for all applications using this CJ account; independent consumers can defeat the shared guard. Do not disable Vercel verified-commit requirements. A verified commit is still required for the primary project preview. No production or transactional authorization is implied.

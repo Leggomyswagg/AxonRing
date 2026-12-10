@@ -1,5 +1,6 @@
 import { CommerceError, isCheckoutUrl, readCommerceConfig } from './config.js';
 import { createCjClient } from './cj.js';
+import { createSharedGuard } from './shared-guard.js';
 import { CATALOG_QUERY, CHECKOUT_MUTATION, createShopifyClient } from './shopify.js';
 
 const normalSize = value => String(value).trim().replace(/^US\s*/i, '');
@@ -72,7 +73,10 @@ function parseLines(body, config) {
 export function createCommerceService({ env = process.env, fetchImpl = globalThis.fetch, cjClient } = {}) {
   let supplier = cjClient;
   function clients(config) {
-    supplier ??= createCjClient({ env, fetchImpl });
+    if (!supplier) {
+      const guard = createSharedGuard({ env, fetchImpl });
+      supplier = createCjClient({ env, fetchImpl: guard.cjFetch });
+    }
     return { shopify: createShopifyClient({ config, env, fetchImpl }), supplier };
   }
   return {

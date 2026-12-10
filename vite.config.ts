@@ -11,6 +11,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react()
   ].filter(Boolean),
+  build: { rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), sales: path.resolve(__dirname, 'sales.html') } } },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

@@ -91,3 +91,6 @@ Official documentation checked on 2026-10-13:
 - [CJ authentication: API-key token retrieval and expiry](https://developers.cjdropshipping.com/en/api/api2/api/auth.html)
 - [CJ access frequency restrictions](https://developers.cjdropshipping.com/en/api/start/limit.html)
 - [CJ global business error codes](https://developers.cjdropshipping.com/en/api/api2/standard/ps-code.html)
+
+## Shared guard
+The checkout and catalog handlers require server-only AXONRING_RATE_LIMIT_REDIS_URL and AXONRING_RATE_LIMIT_REDIS_TOKEN when commerce is enabled. Use an approved HTTPS Upstash Redis REST database shared by every AxonRing deployment that calls the same CJ account. The guard uses atomic per-client/global request counters and a short owner-specific provider lease with cooldown. A missing, unreachable or busy guard fails closed. Test actual Redis behavior in isolated staging and confirm CJ account quotas before accepting traffic; other applications using the account must participate in the same guard. No production credentials or service have been provisioned by this change.

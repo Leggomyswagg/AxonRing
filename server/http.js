@@ -1,5 +1,6 @@
 import { isIP } from 'node:net';
 import { CommerceError } from './config.js';
+import { createSharedGuard } from './shared-guard.js';
 
 export function reply(res, status, body) {
   res.statusCode = status;
@@ -11,7 +12,7 @@ export function reply(res, status, body) {
 
 export function publicError(res, error) {
   const status = error instanceof CommerceError ? error.status : 503;
-  const message = status === 400 ? 'Please check your selected size and quantity.' :
+  const message = status === 429 ? 'Too many requests. Please wait and try again.' : status === 400 ? 'Please check your selected size and quantity.' :
     status === 409 ? 'Availability changed. Please refresh and choose your size again.' :
     'Online purchases are temporarily unavailable. Please contact support@axonring.com for availability.';
   reply(res, status, { error: message });
@@ -30,7 +31,15 @@ export function checkCheckoutRequest(req, env = process.env) {
   try { body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; }
   catch { throw new CommerceError('invalid_body', 400); }
   if (!body || Buffer.byteLength(JSON.stringify(body)) > 8192) throw new CommerceError('invalid_body', 400);
-  const forwarded = req.headers['x-forwarded-for'];
-  const rawIp = req.headers['x-real-ip'] || (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : undefined);
-  return { body, buyerIp: typeof rawIp === 'string' && isIP(rawIp) ? rawIp : undefined };
+  return { body, buyerIp: requestIp(req) };
+}
+
+export function requestIp(req) {
+  const forwarded = req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'];
+  const raw = typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.headers['x-real-ip'];
+  return typeof raw === 'string' && isIP(raw) ? raw : undefined;
+}
+export async function guardRequest(req, kind, env = process.env, fetchImpl = globalThis.fetch) {
+  if (env.AXONRING_COMMERCE_ENABLED !== 'true') return;
+  await createSharedGuard({ env, fetchImpl }).request(kind, requestIp(req));
 }
